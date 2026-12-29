@@ -1,0 +1,114 @@
+
+=======================================================
+ABLATION: no_heavy
+=======================================================
+no_heavy | 01/30 | Distance=41587 | Evals=14988
+no_heavy | 02/30 | Distance=41301 | Evals=14943
+no_heavy | 03/30 | Distance=40073 | Evals=14955
+no_heavy | 04/30 | Distance=40566 | Evals=14943
+no_heavy | 05/30 | Distance=40167 | Evals=14982
+no_heavy | 06/30 | Distance=41297 | Evals=14946
+no_heavy | 07/30 | Distance=41933 | Evals=14970
+no_heavy | 08/30 | Distance=38957 | Evals=15003
+no_heavy | 09/30 | Distance=42230 | Evals=15024
+no_heavy | 10/30 | Distance=40688 | Evals=14997
+no_heavy | 11/30 | Distance=41580 | Evals=14955
+no_heavy | 12/30 | Distance=40151 | Evals=14964
+no_heavy | 13/30 | Distance=43901 | Evals=14994
+no_heavy | 14/30 | Distance=41091 | Evals=14985
+no_heavy | 15/30 | Distance=43062 | Evals=15009
+no_heavy | 16/30 | Distance=40654 | Evals=15006
+no_heavy | 17/30 | Distance=39325 | Evals=14973
+no_heavy | 18/30 | Distance=40217 | Evals=14991
+no_heavy | 19/30 | Distance=40005 | Evals=14946
+no_heavy | 20/30 | Distance=40309 | Evals=14979
+no_heavy | 21/30 | Distance=42934 | Evals=15009
+no_heavy | 22/30 | Distance=39991 | Evals=14997
+no_heavy | 23/30 | Distance=39128 | Evals=14967
+no_heavy | 24/30 | Distance=42924 | Evals=14985
+no_heavy | 25/30 | Distance=43235 | Evals=14958
+no_heavy | 26/30 | Distance=39656 | Evals=14985
+no_heavy | 27/30 | Distance=40384 | Evals=15003
+no_heavy | 28/30 | Distance=38565 | Evals=15000
+no_heavy | 29/30 | Distance=40746 | Evals=15015
+no_heavy | 30/30 | Distance=41908 | Evals=14973
+
+=======================================================
+ABLATION: no_relocation
+=======================================================
+no_relocation | 01/30 | Distance=39720 | Evals=14991
+no_relocation | 02/30 | Distance=39541 | Evals=14946
+no_relocation | 03/30 | Distance=39411 | Evals=14991
+no_relocation | 04/30 | Distance=37593 | Evals=15015
+no_relocation | 05/30 | Distance=40018 | Evals=14958
+no_relocation | 06/30 | Distance=40295 | Evals=15000
+no_relocation | 07/30 | Distance=40033 | Evals=15024
+no_relocation | 08/30 | Distance=41028 | Evals=14967
+no_relocation | 09/30 | Distance=39917 | Evals=15000
+no_relocation | 10/30 | Distance=38839 | Evals=14958
+no_relocation | 11/30 | Distance=40104 | Evals=14964
+no_relocation | 12/30 | Distance=39429 | Evals=14961
+no_relocation | 13/30 | Distance=40329 | Evals=15012
+no_relocation | 14/30 | Distance=37912 | Evals=14943
+no_relocation | 15/30 | Distance=37371 | Evals=15015
+no_relocation | 16/30 | Distance=40243 | Evals=15009
+no_relocation | 17/30 | Distance=39471 | Evals=14994
+no_relocation | 18/30 | Distance=40071 | Evals=14988
+no_relocation | 19/30 | Distance=39520 | Evals=14952
+no_relocation | 20/30 | Distance=41488 | Evals=14952
+no_relocation | 21/30 | Distance=40142 | Evals=14994
+no_relocation | 22/30 | Distance=40016 | Evals=14964
+no_relocation | 23/30 | Distance=40081 | Evals=14964
+no_relocation | 24/30 | Distance=39499 | Evals=14961
+no_relocation | 25/30 | Distance=39893 | Evals=14955
+no_relocation | 26/30 | Distance=41501 | Evals=15009
+no_relocation | 27/30 | Distance=39251 | Evals=15018
+no_relocation | 28/30 | Distance=38581 | Evals=15024
+no_relocation | 29/30 | Distance=42203 | Evals=15015
+no_relocation | 30/30 | Distance=40213 | Evals=14988
+
+=======================================================
+ABLATION: uniform
+=======================================================
+uniform | 01/30 | Distance=39851 | Evals=14958
+uniform | 02/30 | Distance=41180 | Evals=14973
+uniform | 03/30 | Distance=38624 | Evals=14949
+uniform | 04/30 | Distance=39135 | Evals=15006
+uniform | 05/30 | Distance=42365 | Evals=15006
+uniform | 06/30 | Distance=40321 | Evals=14997
+uniform | 07/30 | Distance=41096 | Evals=14958
+uniform | 08/30 | Distance=40775 | Evals=14967
+uniform | 09/30 | Distance=41711 | Evals=14949
+uniform | 10/30 | Distance=41331 | Evals=14970
+uniform | 11/30 | Distance=37070 | Evals=15012
+uniform | 12/30 | Distance=42025 | Evals=14985
+uniform | 13/30 | Distance=42172 | Evals=14970
+uniform | 14/30 | Distance=40507 | Evals=14982
+uniform | 15/30 | Distance=43481 | Evals=14967
+uniform | 16/30 | Distance=39157 | Evals=14970
+uniform | 17/30 | Distance=41989 | Evals=14982
+uniform | 18/30 | Distance=41047 | Evals=14979
+uniform | 19/30 | Distance=39835 | Evals=14946
+uniform | 20/30 | Distance=40646 | Evals=14952
+uniform | 21/30 | Distance=42626 | Evals=14979
+uniform | 22/30 | Distance=41317 | Evals=15009
+uniform | 23/30 | Distance=42314 | Evals=14994
+uniform | 24/30 | Distance=43464 | Evals=14994
+uniform | 25/30 | Distance=39585 | Evals=14976
+uniform | 26/30 | Distance=39990 | Evals=14976
+uniform | 27/30 | Distance=39970 | Evals=14979
+uniform | 28/30 | Distance=42582 | Evals=14943
+uniform | 29/30 | Distance=40185 | Evals=15006
+uniform | 30/30 | Distance=40257 | Evals=14997
+
+=================================================================
+FINAL ABLATION SUMMARY - kroA100
+=================================================================
+               runs  mean_distance  std_distance  best_distance   mean_gap  mean_runtime  mean_evaluations  mean_two_opt_checks
+mode                                                                                                                           
+no_heavy         30   40952.166667   1358.926759        38565.0  92.426307     11.634607           14981.5        141633.600000
+no_relocation    30   39790.433333   1052.626720        37371.0  86.967547     11.473138           14984.4        139083.066667
+uniform          30   40886.933333   1457.009075        37070.0  92.119788     11.414219           14977.7        137953.400000
+
+Saved to: /content/drive/MyDrive/Nephila-TSP-Resultados/TSPLIB/Ablacion-kroA100
+EXPERIMENT COMPLETED

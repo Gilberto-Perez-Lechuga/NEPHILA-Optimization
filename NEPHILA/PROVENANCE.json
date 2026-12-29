@@ -1,0 +1,26 @@
+{
+  "status": "PRIVATE PREPUBLICATION CANDIDATE",
+  "verified_archive_sha256": "39af63aa60abb2a635f66116aed7b14e2548dd4b0905e0a6beab937e3e5dcf3d",
+  "historical_source_sha256": {
+    "NEPHILA_Recuperacion.py": "81abe9f951c8bc75877cdf7dd18d8251a5d6c48ec38f31d65371ac697afee679",
+    "noa_optimize_calibrated_source.py": "9b1a877e3ad5cc3b363c7a1b9a23a1e751d69d363ea5ca0a07aea1c7cd3bdb37",
+    "NEPHILA_Frozen_Configuration.json": "a48d2b7a7900730b9baf1ffe91a586c6510b3b1b9c23acdd7f6f0e6f9866a484"
+  },
+  "notebook_source_sha256": {
+    "Nephilla_TSP(2).ipynb": "2810943149165fc8e86af9a9b970bc287aeb95238e685573efa8b7b3d37b42cd",
+    "Nephila_TSP_Experimentos(3).ipynb": "8f29cbd37d1b5e4e0fa823e3c05cbb6da32a967a60fd8ca1776b77be802d3c49",
+    "Programa_maestro(1).ipynb": "bc8724c4aae03ed3fc98d9fad221e42583edd283f9f73a7e6f47b1df7fc791ac",
+    "Untitled13.ipynb": "49884eb60cd37adefa2cc8c8511882e3eaf2487ed8f51a0ab9ce5d5f5ce060bf"
+  },
+  "continuous_ast_nodes": 51,
+  "tsp_definitions": 47,
+  "ga_source_cell_index": 121,
+  "experiment_cells": {
+    "eil51": 124,
+    "multi": 126,
+    "budget": 127,
+    "ablation": 133,
+    "NN-2opt in Untitled13": 65
+  },
+  "changes": "AST extraction; added import statements and separate entry points; replaced only data/output paths in TSP experimental wrappers; notebook outputs and session metadata removed in archival source copies; evidence logs copied separately. No optimization runs performed. Defined a local RESULTS_DIR default for the historically recovered synthetic TSP runner (Colab supplied that global)."
+}

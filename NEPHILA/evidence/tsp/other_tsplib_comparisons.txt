@@ -1,0 +1,128 @@
+
+============================================================
+INSTANCE: berlin52 | OPTIMUM: 7542
+============================================================
+berlin52 01/30 | NEPHILA=8482 | GA=8444
+berlin52 02/30 | NEPHILA=8774 | GA=9441
+berlin52 03/30 | NEPHILA=8946 | GA=8523
+berlin52 04/30 | NEPHILA=8916 | GA=8479
+berlin52 05/30 | NEPHILA=8682 | GA=8659
+berlin52 06/30 | NEPHILA=8361 | GA=8933
+berlin52 07/30 | NEPHILA=8579 | GA=8207
+berlin52 08/30 | NEPHILA=8756 | GA=8663
+berlin52 09/30 | NEPHILA=8850 | GA=8849
+berlin52 10/30 | NEPHILA=8598 | GA=9059
+berlin52 11/30 | NEPHILA=8828 | GA=8382
+berlin52 12/30 | NEPHILA=8885 | GA=8538
+berlin52 13/30 | NEPHILA=9012 | GA=8291
+berlin52 14/30 | NEPHILA=8928 | GA=8829
+berlin52 15/30 | NEPHILA=8582 | GA=8680
+berlin52 16/30 | NEPHILA=8795 | GA=8388
+berlin52 17/30 | NEPHILA=8916 | GA=8696
+berlin52 18/30 | NEPHILA=8963 | GA=8879
+berlin52 19/30 | NEPHILA=8703 | GA=8573
+berlin52 20/30 | NEPHILA=8785 | GA=8235
+berlin52 21/30 | NEPHILA=8841 | GA=8156
+berlin52 22/30 | NEPHILA=8837 | GA=8553
+berlin52 23/30 | NEPHILA=8746 | GA=8605
+berlin52 24/30 | NEPHILA=8857 | GA=8254
+berlin52 25/30 | NEPHILA=8955 | GA=8391
+berlin52 26/30 | NEPHILA=8436 | GA=8500
+berlin52 27/30 | NEPHILA=8883 | GA=8672
+berlin52 28/30 | NEPHILA=8674 | GA=9333
+berlin52 29/30 | NEPHILA=9075 | GA=8465
+berlin52 30/30 | NEPHILA=8908 | GA=8907
+
+FINAL SUMMARY: berlin52
+             mean_distance  std_distance  best_distance  worst_distance  mean_gap_percent  mean_runtime  mean_evaluations  mean_two_opt_checks
+algorithm                                                                                                                                     
+GA-2opt        8619.466667     309.93033         8156.0          9441.0         14.286219      6.198862           15030.0        123422.633333
+NEPHILA-TSP    8785.100000     173.50074         8361.0          9075.0         16.482365      9.515576           14979.7        123422.633333
+Mann-Whitney U: 651.0
+p-value: 0.003033541538492766
+
+============================================================
+INSTANCE: kroA100 | OPTIMUM: 21282
+============================================================
+kroA100 01/30 | NEPHILA=42377 | GA=41369
+kroA100 02/30 | NEPHILA=45480 | GA=41213
+kroA100 03/30 | NEPHILA=41736 | GA=39842
+kroA100 04/30 | NEPHILA=44773 | GA=42891
+kroA100 05/30 | NEPHILA=46666 | GA=36950
+kroA100 06/30 | NEPHILA=42304 | GA=39426
+kroA100 07/30 | NEPHILA=44310 | GA=41396
+kroA100 08/30 | NEPHILA=44345 | GA=42882
+kroA100 09/30 | NEPHILA=43012 | GA=40972
+kroA100 10/30 | NEPHILA=43958 | GA=42472
+kroA100 11/30 | NEPHILA=42628 | GA=38209
+kroA100 12/30 | NEPHILA=45771 | GA=39697
+kroA100 13/30 | NEPHILA=43462 | GA=42218
+kroA100 14/30 | NEPHILA=46011 | GA=39357
+kroA100 15/30 | NEPHILA=46445 | GA=41054
+kroA100 16/30 | NEPHILA=43851 | GA=40684
+kroA100 17/30 | NEPHILA=44610 | GA=39846
+kroA100 18/30 | NEPHILA=45551 | GA=42365
+kroA100 19/30 | NEPHILA=46347 | GA=41236
+kroA100 20/30 | NEPHILA=41057 | GA=41203
+kroA100 21/30 | NEPHILA=43760 | GA=39636
+kroA100 22/30 | NEPHILA=43199 | GA=38847
+kroA100 23/30 | NEPHILA=44170 | GA=41461
+kroA100 24/30 | NEPHILA=46102 | GA=40459
+kroA100 25/30 | NEPHILA=43181 | GA=41547
+kroA100 26/30 | NEPHILA=40585 | GA=42770
+kroA100 27/30 | NEPHILA=41342 | GA=38966
+kroA100 28/30 | NEPHILA=45355 | GA=43136
+kroA100 29/30 | NEPHILA=40873 | GA=40022
+kroA100 30/30 | NEPHILA=44406 | GA=40381
+
+FINAL SUMMARY: kroA100
+             mean_distance  std_distance  best_distance  worst_distance  mean_gap_percent  mean_runtime  mean_evaluations  mean_two_opt_checks
+algorithm                                                                                                                                     
+GA-2opt       40750.233333   1502.994154        36950.0         43136.0         91.477461      5.923395           15030.0        112172.233333
+NEPHILA-TSP   43922.233333   1763.291880        40585.0         46666.0        106.382076     10.239264           14975.4        112172.233333
+Mann-Whitney U: 819.0
+p-value: 5.092196223484032e-08
+
+============================================================
+INSTANCE: ch150 | OPTIMUM: 6528
+============================================================
+ch150 01/30 | NEPHILA=19489 | GA=17294
+ch150 02/30 | NEPHILA=19264 | GA=16048
+ch150 03/30 | NEPHILA=18860 | GA=16757
+ch150 04/30 | NEPHILA=19609 | GA=16319
+ch150 05/30 | NEPHILA=19560 | GA=17167
+ch150 06/30 | NEPHILA=20114 | GA=16669
+ch150 07/30 | NEPHILA=19493 | GA=17306
+ch150 08/30 | NEPHILA=17836 | GA=16903
+ch150 09/30 | NEPHILA=18921 | GA=17091
+ch150 10/30 | NEPHILA=18812 | GA=16397
+ch150 11/30 | NEPHILA=19349 | GA=16791
+ch150 12/30 | NEPHILA=18911 | GA=17357
+ch150 13/30 | NEPHILA=19962 | GA=16456
+ch150 14/30 | NEPHILA=18104 | GA=15578
+ch150 15/30 | NEPHILA=19488 | GA=16383
+ch150 16/30 | NEPHILA=19828 | GA=16725
+ch150 17/30 | NEPHILA=19311 | GA=16921
+ch150 18/30 | NEPHILA=18550 | GA=17367
+ch150 19/30 | NEPHILA=19998 | GA=16863
+ch150 20/30 | NEPHILA=18996 | GA=15817
+ch150 21/30 | NEPHILA=18278 | GA=15623
+ch150 22/30 | NEPHILA=19365 | GA=15803
+ch150 23/30 | NEPHILA=19408 | GA=15499
+ch150 24/30 | NEPHILA=18847 | GA=17291
+ch150 25/30 | NEPHILA=19309 | GA=17349
+ch150 26/30 | NEPHILA=18547 | GA=15244
+ch150 27/30 | NEPHILA=18241 | GA=16591
+ch150 28/30 | NEPHILA=19586 | GA=16379
+ch150 29/30 | NEPHILA=20138 | GA=15735
+ch150 30/30 | NEPHILA=18697 | GA=16245
+
+FINAL SUMMARY: ch150
+             mean_distance  std_distance  best_distance  worst_distance  mean_gap_percent  mean_runtime  mean_evaluations  mean_two_opt_checks
+algorithm                                                                                                                                     
+GA-2opt       16532.266667    634.210937        15244.0         17367.0        153.251634      5.783120           15030.0         99441.166667
+NEPHILA-TSP   19162.366667    605.460468        17836.0         20138.0        193.541156     11.105759           14987.8         99441.166667
+Mann-Whitney U: 900.0
+p-value: 3.019859359162157e-11
+
+ALL EXPERIMENTS COMPLETED

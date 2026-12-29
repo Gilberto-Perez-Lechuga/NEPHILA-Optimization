@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+import argparse, csv, json, math, time
+from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import Callable, Dict, List, Optional, Tuple
+import numpy as np
+
+Array = np.ndarray
+Objective = Callable[[Array], float]
+
+
+def clip_domain(x, lower, upper):
+    return np.clip(x, lower, upper)
+
+
+def safe_scale(values, eps=1e-12):
+    values = np.asarray(values, float)
+    med = np.median(values)
+    mad = np.median(np.abs(values - med))
+    std = np.std(values)
+    return float(max(1.4826 * mad, std, eps))
+
+
+def quality_from_fitness(values, best, scale):
+    z = np.maximum((np.asarray(values) - best) / max(scale, 1e-12), 0.0)
+    return np.exp(-z)
+
+
+def sample_std(values):
+    values = np.asarray(values, float)
+    return 0.0 if values.size <= 1 else float(np.std(values, ddof=1))
+
+
+def levy_flight(beta, size, rng):
+    sigma_u = (
+        math.gamma(1 + beta) * math.sin(math.pi * beta / 2)
+        / (math.gamma((1 + beta) / 2) * beta * 2 ** ((beta - 1) / 2))
+    ) ** (1 / beta)
+    u = rng.normal(0.0, sigma_u, size)
+    v = rng.normal(0.0, 1.0, size)
+    return u / (np.abs(v) ** (1 / beta) + 1e-12)
+
+
+@dataclass
+class RunResult:
+    best_value: float
+    best_x: Array
+    history_eval: Array
+    runtime_sec: float
+    evaluations: int
+
+
+# ---------------------- TSP instance ----------------------
+def generate_tsp_cities(n_cities=100, seed=20261008, coordinate_max_km=200.0):
+    rng = np.random.default_rng(seed)
+    return rng.uniform(0.0, coordinate_max_km, size=(n_cities, 2))
+
+
+def euclidean_distance_matrix(cities):
+    diff = cities[:, None, :] - cities[None, :, :]
+    D = np.sqrt(np.sum(diff * diff, axis=2))
+    np.fill_diagonal(D, 0.0)
+    return D
+
+
+def validate_distance_matrix(D):
+    if D.ndim != 2 or D.shape[0] != D.shape[1]:
+        raise ValueError('Distance matrix must be square.')
+    if not np.allclose(D, D.T, atol=1e-12):
+        raise ValueError('Distance matrix is not symmetric.')
+    if not np.allclose(np.diag(D), 0.0, atol=1e-12):
+        raise ValueError('Distance matrix diagonal must be zero.')
+
+
+def decode_route(keys):
+    return np.argsort(np.asarray(keys, float), kind='mergesort').astype(int)
+
+
+def validate_route(route, n_cities):
+    route = np.asarray(route, int)
+    if route.size != n_cities or np.unique(route).size != n_cities:
+        raise ValueError('Invalid TSP permutation.')
+    if route.min() < 0 or route.max() >= n_cities:
+        raise ValueError('Route index out of range.')
+
+
+def route_distance(route, D):
+    validate_route(route, D.shape[0])
+    nxt = np.roll(route, -1)
+    return float(np.sum(D[route, nxt]))
+
+
+def make_tsp_objective(D):
+    def objective(keys):
+        return route_distance(decode_route(keys), D)
+    return objective
+
+
+# ---------------------- ML prey field ----------------------
+class RBFPreyField:
+    def __init__(self, lower, upper, bandwidth_fraction=0.15, archive_size=240):
+        self.lower = float(lower)
+        self.upper = float(upper)
+        self.bandwidth_fraction = float(bandwidth_fraction)
+        self.archive_size = int(archive_size)
+        self.X = None
+        self.y = None
+        self.h = max((upper - lower) * bandwidth_fraction, 1e-12)
+
+    def fit(self, X, fitness):
+        X = np.asarray(X, float)
+        fitness = np.asarray(fitness, float)
+        order = np.argsort(fitness)[:min(self.archive_size, len(fitness))]
+        Xs = X[order].copy()
+        fs = fitness[order].copy()
+        best = float(np.min(fs))
+        scale = safe_scale(fs)
+        self.X = Xs
+        self.y = quality_from_fitness(fs, best, scale)
+
+    def gradient(self, x):
+        x = np.asarray(x, float)
+        if self.X is None or self.y is None or len(self.X) == 0:
+            return np.zeros_like(x)
+        diffs = x[None, :] - self.X
+        sq = np.sum(diffs * diffs, axis=1)
+        w = np.exp(-0.5 * sq / (self.h ** 2))
+        denom = float(np.sum(w) + 1e-12)
+        num = float(np.sum(w * self.y))
+        grad_w = -(diffs / (self.h ** 2)) * w[:, None]
+        grad_num = np.sum(grad_w * self.y[:, None], axis=0)
+        grad_den = np.sum(grad_w, axis=0)
+        grad = (grad_num * denom - num * grad_den) / (denom ** 2)
+        norm = np.linalg.norm(grad)
+        return grad / norm if norm > 1.0 else grad
+
+
+# ---------------------- RL policy ----------------------
+class SoftmaxPolicy:
+    ACTION_MULTIPLIERS = np.array([
+        [1.35, 0.55, 0.80],
+        [1.00, 1.00, 1.00],
+        [0.65, 1.45, 0.75],
+        [0.85, 0.75, 1.50],
+    ], float)
+
+    def __init__(self, rng, lr=0.03, temperature=1.0):
+        self.rng = rng
+        self.lr = float(lr)
+        self.temperature = float(max(temperature, 1e-6))
+        self.logits = np.zeros(4)
+        self.baseline = 0.0
+        self.baseline_decay = 0.9
+
+    def probabilities(self):
+        z = self.logits / self.temperature
+        z -= np.max(z)
+        p = np.exp(z)
+        return p / np.sum(p)
+
+    def sample(self):
+        p = self.probabilities()
+        a = int(self.rng.choice(len(p), p=p))
+        return a, p
+
+    def update(self, action, probs, reward):
+        advantage = float(reward - self.baseline)
+        grad = -probs.copy()
+        grad[action] += 1.0
+        self.logits += self.lr * advantage * grad
+        self.logits = np.clip(self.logits, -8.0, 8.0)
+        self.baseline = self.baseline_decay * self.baseline + (1 - self.baseline_decay) * reward
+
+
+@dataclass
+class NOAConfig:
+    d: int = 100
+    n: int = 30
+    iterations: int = 500
+    eval_budget: int = 15030
+    sigma_b0: float = 0.05
+    sigma_b_min: float = 0.01
+    sigma_b_max: float = 0.10
+    sigma_l0: float = 0.30
+    kappa: float = 0.01
+    beta: float = 1.5
+    gamma_r: float = 0.12
+    lambda_m: float = 0.20
+    prune_quantile_start: float = 0.15
+    prune_quantile_end: float = 0.45
+    elite_fraction: float = 0.20
+    policy_lr: float = 0.03
+    ml_bandwidth_fraction: float = 0.15
+    archive_size: int = 240
+    reward_improvement_weight: float = 1.0
+    reward_step_cost_weight: float = 0.05
+
+
+def noa_optimize(f, lower, upper, config, seed):
+    rng = np.random.default_rng(seed)
+    d, n, T = config.d, config.n, config.iterations
+    span = upper - lower
+    start = time.perf_counter()
+    X = rng.uniform(lower, upper, size=(n, d))
+    fitness = np.array([f(x) for x in X], float)
+    evaluations = n
+    idx = int(np.argmin(fitness))
+    best_x, best_f = X[idx].copy(), float(fitness[idx])
+    eval_hist = [(evaluations, best_f)]
+
+    prey = RBFPreyField(lower, upper, config.ml_bandwidth_fraction, config.archive_size)
+    archive_X, archive_f = [X.copy()], [fitness.copy()]
+    policy = SoftmaxPolicy(rng, lr=config.policy_lr)
+    prev_reward = 0.0
+
+    for t in range(T):
+        if evaluations >= config.eval_budget:
+            break
+        prey.fit(np.vstack(archive_X), np.concatenate(archive_f))
+        sigma_b_t = np.clip(config.sigma_b0 * (1 + config.gamma_r * prev_reward),
+                            config.sigma_b_min, config.sigma_b_max)
+        sigma_l_t = config.sigma_l0 * np.exp(-config.kappa * t)
+        scale = safe_scale(fitness)
+        quality = quality_from_fitness(fitness, float(np.min(fitness)), scale)
+        q = config.prune_quantile_start + (config.prune_quantile_end - config.prune_quantile_start) * (t / max(T - 1, 1))
+        threshold = float(np.quantile(quality, q))
+        active = quality >= threshold
+        elite_count = max(1, int(math.ceil(config.elite_fraction * n)))
+        elite_idx = np.argsort(fitness)[:elite_count]
+        active[elite_idx] = True
+        iter_best_x = best_x.copy()
+        new_points, new_vals, rewards = [], [], []
+
+        for i in range(n):
+            if evaluations >= config.eval_budget:
+                break
+            old_f = float(fitness[i])
+            old_x = X[i].copy()
+
+            if not active[i]:
+                anchor = X[int(rng.choice(elite_idx))]
+                candidate = clip_domain(anchor + 0.02 * span * rng.normal(size=d), lower, upper)
+                action = probs = None
+            else:
+                action, probs = policy.sample()
+                mb, ml, mm = policy.ACTION_MULTIPLIERS[action]
+                brownian = rng.normal(size=d)
+                levy = levy_flight(config.beta, d, rng)
+                ml_grad = prey.gradient(X[i])
+                local_step = mb * sigma_b_t * 0.02 * span * brownian
+                global_step = ml * sigma_l_t * 0.01 * span * levy
+                ml_step = mm * config.lambda_m * 0.02 * span * ml_grad
+                attraction = 0.10 * rng.random() * (iter_best_x - X[i])
+                candidate = clip_domain(X[i] + local_step + global_step + ml_step + attraction, lower, upper)
+
+            val = float(f(candidate))
+            evaluations += 1
+            if val < old_f:
+                X[i], fitness[i] = candidate, val
+            if val < best_f:
+                best_f, best_x = val, candidate.copy()
+
+            improvement = max(old_f - val, 0.0) / max(abs(old_f), scale, 1e-12)
+            step_cost = float(np.linalg.norm(candidate - old_x) / (math.sqrt(d) * span + 1e-12))
+            reward = float(np.clip(config.reward_improvement_weight * improvement - config.reward_step_cost_weight * step_cost, -1, 1))
+            rewards.append(reward)
+            if active[i] and action is not None:
+                policy.update(action, probs, reward)
+            new_points.append(candidate.copy())
+            new_vals.append(val)
+            eval_hist.append((evaluations, best_f))
+
+        if new_points:
+            archive_X.append(np.asarray(new_points))
+            archive_f.append(np.asarray(new_vals))
+        max_batches = max(2, math.ceil(config.archive_size / n) + 2)
+        if len(archive_X) > max_batches:
+            archive_X = archive_X[-max_batches:]
+            archive_f = archive_f[-max_batches:]
+        prev_reward = float(np.mean(rewards)) if rewards else 0.0
+
+    return RunResult(best_f, best_x, np.asarray(eval_hist, float), time.perf_counter() - start, evaluations)
+
+
+# ---------------------- Baselines ----------------------
+def pso_optimize(f, lower, upper, d, n, iterations, eval_budget, seed):
+    rng = np.random.default_rng(seed); start = time.perf_counter(); span = upper - lower
+    X = rng.uniform(lower, upper, (n, d)); V = rng.uniform(-0.1*span, 0.1*span, (n,d))
+    pbest = X.copy(); pval = np.array([f(x) for x in X]); evaluations = n
+    idx = int(np.argmin(pval)); gbest, gval = pbest[idx].copy(), float(pval[idx]); hist=[(evaluations,gval)]
+    w,c1,c2 = 0.7,1.5,1.5
+    for _ in range(iterations):
+        if evaluations >= eval_budget: break
+        r1,r2 = rng.random((n,d)), rng.random((n,d))
+        V = w*V + c1*r1*(pbest-X) + c2*r2*(gbest-X)
+        Xnew = clip_domain(X+V, lower, upper)
+        for i in range(n):
+            if evaluations >= eval_budget: break
+            val=float(f(Xnew[i])); evaluations+=1; X[i]=Xnew[i]
+            if val < pval[i]:
+                pbest[i], pval[i] = X[i].copy(), val
+                if val < gval: gval, gbest = val, X[i].copy()
+            hist.append((evaluations,gval))
+    return RunResult(gval, gbest, np.asarray(hist,float), time.perf_counter()-start, evaluations)
+
+
+def de_optimize(f, lower, upper, d, n, iterations, eval_budget, seed):
+    rng=np.random.default_rng(seed); start=time.perf_counter(); X=rng.uniform(lower,upper,(n,d)); fit=np.array([f(x) for x in X]); evaluations=n
+    F,CR=0.5,0.9; idx=int(np.argmin(fit)); best_x,best_f=X[idx].copy(),float(fit[idx]); hist=[(evaluations,best_f)]
+    for _ in range(iterations):
+        if evaluations>=eval_budget: break
+        for i in range(n):
+            if evaluations>=eval_budget: break
+            idxs=np.delete(np.arange(n),i); a,b,c=X[rng.choice(idxs,3,replace=False)]
+            mutant=clip_domain(a+F*(b-c),lower,upper); cross=rng.random(d)<CR; cross[rng.integers(0,d)]=True
+            trial=np.where(cross,mutant,X[i]); val=float(f(trial)); evaluations+=1
+            if val<fit[i]:
+                X[i],fit[i]=trial,val
+                if val<best_f: best_f,best_x=val,trial.copy()
+            hist.append((evaluations,best_f))
+    return RunResult(best_f,best_x,np.asarray(hist,float),time.perf_counter()-start,evaluations)
+
+
+def gwo_optimize(f, lower, upper, d, n, iterations, eval_budget, seed):
+    rng=np.random.default_rng(seed); start=time.perf_counter(); X=rng.uniform(lower,upper,(n,d)); fit=np.array([f(x) for x in X]); evaluations=n
+    order=np.argsort(fit); best_x,best_f=X[order[0]].copy(),float(fit[order[0]]); hist=[(evaluations,best_f)]
+    for t in range(iterations):
+        if evaluations>=eval_budget: break
+        order=np.argsort(fit); alpha,beta_w,delta=X[order[0]].copy(),X[order[1]].copy(),X[order[2]].copy(); a=2.0-2.0*t/max(iterations-1,1)
+        Xnew=np.empty_like(X)
+        for i in range(n):
+            cand=[]
+            for leader in (alpha,beta_w,delta):
+                r1,r2=rng.random(d),rng.random(d); A=2*a*r1-a; C=2*r2; Dv=np.abs(C*leader-X[i]); cand.append(leader-A*Dv)
+            Xnew[i]=np.mean(cand,axis=0)
+        Xnew=clip_domain(Xnew,lower,upper)
+        for i in range(n):
+            if evaluations>=eval_budget: break
+            val=float(f(Xnew[i])); evaluations+=1; X[i],fit[i]=Xnew[i],val
+            if val<best_f: best_f,best_x=val,X[i].copy()
+            hist.append((evaluations,best_f))
+    return RunResult(best_f,best_x,np.asarray(hist,float),time.perf_counter()-start,evaluations)
+
+
+def fa_optimize(f, lower, upper, d, n, iterations, eval_budget, seed):
+    rng=np.random.default_rng(seed); start=time.perf_counter(); span=upper-lower
+    X=rng.uniform(lower,upper,(n,d)); fit=np.array([f(x) for x in X]); evaluations=n
+    idx=int(np.argmin(fit)); best_x,best_f=X[idx].copy(),float(fit[idx]); hist=[(evaluations,best_f)]; alpha0,beta0=0.25,1.0; gamma=1.0/max(span**2,1e-12)
+    for t in range(iterations):
+        if evaluations>=eval_budget: break
+        alpha=alpha0*(0.97**t); stop=False
+        for i in range(n):
+            for j in range(n):
+                if evaluations>=eval_budget: stop=True; break
+                if fit[j]<fit[i]:
+                    r2=float(np.sum((X[i]-X[j])**2)); beta_attr=beta0*np.exp(-gamma*r2)
+                    cand=clip_domain(X[i]+beta_attr*(X[j]-X[i])+alpha*span*0.01*rng.normal(size=d),lower,upper)
+                    val=float(f(cand)); evaluations+=1
+                    if val<fit[i]:
+                        X[i],fit[i]=cand,val
+                        if val<best_f: best_f,best_x=val,cand.copy()
+                    hist.append((evaluations,best_f))
+            if stop: break
+        if stop: break
+    return RunResult(best_f,best_x,np.asarray(hist,float),time.perf_counter()-start,evaluations)
+
+
+def ba_optimize(f, lower, upper, d, n, iterations, eval_budget, seed):
+    rng=np.random.default_rng(seed); start=time.perf_counter(); span=upper-lower
+    X=rng.uniform(lower,upper,(n,d)); V=np.zeros((n,d)); fit=np.array([f(x) for x in X]); evaluations=n
+    idx=int(np.argmin(fit)); best_x,best_f=X[idx].copy(),float(fit[idx]); loudness=np.full(n,0.9); pulse=np.full(n,0.5); hist=[(evaluations,best_f)]
+    for t in range(iterations):
+        if evaluations>=eval_budget: break
+        for i in range(n):
+            if evaluations>=eval_budget: break
+            freq=2.0*rng.random(); V[i]+=(X[i]-best_x)*freq; cand=X[i]+V[i]
+            if rng.random()>pulse[i]: cand=best_x+0.01*span*rng.normal(size=d)
+            cand=clip_domain(cand,lower,upper); val=float(f(cand)); evaluations+=1
+            if val<=fit[i] and rng.random()<loudness[i]:
+                X[i],fit[i]=cand,val; loudness[i]*=0.95; pulse[i]=0.5*(1-np.exp(-0.05*(t+1)))
+            if val<best_f: best_f,best_x=val,cand.copy()
+            hist.append((evaluations,best_f))
+    return RunResult(best_f,best_x,np.asarray(hist,float),time.perf_counter()-start,evaluations)
+
+
+def acor_optimize(f, lower, upper, d, n, iterations, eval_budget, seed):
+    rng=np.random.default_rng(seed); start=time.perf_counter(); X=rng.uniform(lower,upper,(n,d)); fit=np.array([f(x) for x in X]); evaluations=n
+    order=np.argsort(fit); X,fit=X[order],fit[order]; best_x,best_f=X[0].copy(),float(fit[0]); hist=[(evaluations,best_f)]; q,xi=0.5,0.85
+    for _ in range(iterations):
+        if evaluations>=eval_budget: break
+        order=np.argsort(fit); X,fit=X[order],fit[order]; ranks=np.arange(n); weights=np.exp(-(ranks**2)/(2*(q*n)**2)); weights/=weights.sum(); new=[]; new_fit=[]
+        for _k in range(n):
+            if evaluations>=eval_budget: break
+            idx=int(rng.choice(n,p=weights)); mu=X[idx]; sigma=xi*np.mean(np.abs(X-mu),axis=0)+1e-12
+            cand=clip_domain(rng.normal(mu,sigma),lower,upper); val=float(f(cand)); evaluations+=1; new.append(cand); new_fit.append(val)
+            if val<best_f: best_f,best_x=val,cand.copy()
+            hist.append((evaluations,best_f))
+        if new:
+            X=np.vstack([X,np.asarray(new)]); fit=np.concatenate([fit,np.asarray(new_fit)]); order=np.argsort(fit)[:n]; X,fit=X[order],fit[order]
+    return RunResult(best_f,best_x,np.asarray(hist,float),time.perf_counter()-start,evaluations)
+
+
+ALGORITHMS=['PSO','ACO','FA','BA','GWO','DE','NOA']
+
+
+def run_algorithm(name,f,cfg,seed):
+    if name=='NOA': return noa_optimize(f,0.0,1.0,cfg,seed)
+    kw=dict(f=f,lower=0.0,upper=1.0,d=cfg.d,n=cfg.n,iterations=cfg.iterations,eval_budget=cfg.eval_budget,seed=seed)
+    return {'PSO':pso_optimize,'ACO':acor_optimize,'FA':fa_optimize,'BA':ba_optimize,'GWO':gwo_optimize,'DE':de_optimize}[name](**kw)
+
+
+def write_csv(path, fieldnames, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w',newline='',encoding='utf-8') as fh:
+        w=csv.DictWriter(fh,fieldnames=fieldnames); w.writeheader(); w.writerows(rows)
+
+
+def interpolate_eval_history(history_eval, eval_grid):
+    h=np.asarray(history_eval,float); evals=h[:,0].astype(int); vals=h[:,1]; out=np.empty(len(eval_grid)); j=0; cur=vals[0]
+    for k,e in enumerate(eval_grid):
+        while j+1<len(evals) and evals[j+1]<=e: j+=1; cur=vals[j]
+        out[k]=cur
+    return out
+
+
+def plot_best_route(outdir,cities,route,distance_km):
+    import matplotlib.pyplot as plt
+    closed=np.concatenate([route,route[:1]]); xy=cities[closed]
+    fig,ax=plt.subplots(figsize=(8,8)); ax.plot(xy[:,0],xy[:,1],linewidth=1.0); ax.scatter(cities[:,0],cities[:,1],s=18)
+    ax.set_xlabel('x (km)'); ax.set_ylabel('y (km)'); ax.set_title(f'Best NOA tour - 100-city synthetic TSP\nDistance = {distance_km:.4f} km'); ax.set_aspect('equal',adjustable='box'); ax.grid(True,alpha=0.2); fig.tight_layout()
+    fig.savefig(outdir/'tsp_best_route.png',dpi=300,bbox_inches='tight'); fig.savefig(outdir/'tsp_best_route.pdf',bbox_inches='tight'); plt.close(fig)
+
+
+def run_tsp_experiment(runs=30,population=30,iterations=500,n_cities=100,city_seed=20261008,outdir=Path('tsp_results')):
+    outdir.mkdir(parents=True,exist_ok=True)
+    cities=generate_tsp_cities(n_cities,city_seed,200.0); D=euclidean_distance_matrix(cities); validate_distance_matrix(D)
+    write_csv(outdir/'tsp_100_cities.csv',['city','x_km','y_km'],[{'city':i,'x_km':float(cities[i,0]),'y_km':float(cities[i,1])} for i in range(n_cities)])
+    eval_budget=population+population*iterations; cfg=NOAConfig(d=n_cities,n=population,iterations=iterations,eval_budget=eval_budget); f=make_tsp_objective(D); seeds=[900000+41*r for r in range(runs)]
+    with (outdir/'tsp_experiment_config.json').open('w',encoding='utf-8') as fh:
+        json.dump({'city_seed':city_seed,'run_seeds':seeds,'n_cities':n_cities,'coordinate_range_km':[0.0,200.0],'runs':runs,'population_size':population,'iterations':iterations,'objective_evaluation_budget':eval_budget,'encoding':'random keys','distance_metric':'Euclidean','search_bounds':[0.0,1.0],'algorithms':ALGORITHMS,'noa_config':asdict(cfg)},fh,indent=2)
+
+    raw=[]; histories={a:[] for a in ALGORITHMS}; best_routes={}
+    print('\n'+'='*70+'\nSYNTHETIC 100-CITY TRAVELING SALESMAN PROBLEM\n'+'='*70)
+    for alg in ALGORITHMS:
+        print(f'\nRunning {alg}...',flush=True); best_d=np.inf; best_route=None; best_run=None; best_seed=None
+        for r,seed in enumerate(seeds,start=1):
+            res=run_algorithm(alg,f,cfg,seed); route=decode_route(res.best_x); dist=route_distance(route,D)
+            if abs(dist-res.best_value)>1e-8: raise RuntimeError('Route/objective mismatch')
+            raw.append({'algorithm':alg,'run':r,'seed':seed,'best_distance_km':dist,'runtime_sec':res.runtime_sec,'evaluations':res.evaluations,'best_route':' '.join(map(str,route.tolist()))})
+            histories[alg].append(res.history_eval.copy())
+            if dist<best_d: best_d,best_route,best_run,best_seed=dist,route.copy(),r,seed
+            print(f'  run {r:02d}/{runs}: {dist:.6f} km | evals={res.evaluations}',flush=True)
+        best_routes[alg]={'algorithm':alg,'best_distance_km':float(best_d),'run':best_run,'seed':best_seed,'best_route':' '.join(map(str,best_route.tolist())),'_route':best_route}
+
+    write_csv(outdir/'tsp_raw_runs.csv',['algorithm','run','seed','best_distance_km','runtime_sec','evaluations','best_route'],raw)
+    summary=[]
+    for alg in ALGORITHMS:
+        ss=[x for x in raw if x['algorithm']==alg]; dists=np.array([x['best_distance_km'] for x in ss],float); times=np.array([x['runtime_sec'] for x in ss],float); ev=np.array([x['evaluations'] for x in ss],float)
+        summary.append({'algorithm':alg,'best_distance_km':float(dists.min()),'mean_distance_km':float(dists.mean()),'std_distance_km':sample_std(dists),'median_distance_km':float(np.median(dists)),'worst_distance_km':float(dists.max()),'mean_runtime_sec':float(times.mean()),'mean_evaluations':float(ev.mean())})
+    write_csv(outdir/'tsp_summary.csv',['algorithm','best_distance_km','mean_distance_km','std_distance_km','median_distance_km','worst_distance_km','mean_runtime_sec','mean_evaluations'],summary)
+    write_csv(outdir/'tsp_best_routes.csv',['algorithm','best_distance_km','run','seed','best_route'],[{k:v for k,v in br.items() if k!='_route'} for br in best_routes.values()])
+
+    eval_grid=np.arange(population,eval_budget+1,population,dtype=int); conv=[]
+    for alg in ALGORITHMS:
+        H=np.vstack([interpolate_eval_history(h,eval_grid) for h in histories[alg]]); mean=H.mean(axis=0); std=H.std(axis=0,ddof=1) if H.shape[0]>1 else np.zeros(H.shape[1])
+        for e,m,s in zip(eval_grid,mean,std): conv.append({'algorithm':alg,'evaluations':int(e),'mean_best_so_far_distance_km':float(m),'std_best_so_far_distance_km':float(s)})
+    write_csv(outdir/'tsp_convergence.csv',['algorithm','evaluations','mean_best_so_far_distance_km','std_best_so_far_distance_km'],conv)
+    plot_best_route(outdir,cities,best_routes['NOA']['_route'],best_routes['NOA']['best_distance_km'])
+
+    print('\n'+'='*112+'\nFINAL TSP SUMMARY\n'+'='*112)
+    print(f"{'Algorithm':<10}{'Best Distance (km)':>20}{'Mean Distance (km)':>22}{'Std. Dev.':>14}{'Runtime (s)':>16}{'Mean Evals':>14}")
+    for r in summary: print(f"{r['algorithm']:<10}{r['best_distance_km']:>20.4f}{r['mean_distance_km']:>22.4f}{r['std_distance_km']:>14.4f}{r['mean_runtime_sec']:>16.4f}{r['mean_evaluations']:>14.1f}")
+    print('\nObserved winners:')
+    for label,key in [('Lowest best distance','best_distance_km'),('Lowest mean distance','mean_distance_km'),('Lowest std. deviation','std_distance_km'),('Lowest mean runtime','mean_runtime_sec')]:
+        b=min(summary,key=lambda x:x[key]); print(f"  {label:<23}: {b['algorithm']} ({b[key]:.6f})")
+    print(f'\nResults written to: {outdir.resolve()}')
+
+
+def main():
+    p=argparse.ArgumentParser(); p.add_argument('--runs',type=int,default=30); p.add_argument('--population',type=int,default=30); p.add_argument('--iterations',type=int,default=500); p.add_argument('--cities',type=int,default=100); p.add_argument('--city-seed',type=int,default=20261008); p.add_argument('--outdir',default='tsp_results'); p.add_argument('--quick',action='store_true'); args,_=p.parse_known_args()
+    if args.quick: args.runs,args.population,args.iterations,args.cities=2,12,30,20
+    run_tsp_experiment(args.runs,args.population,args.iterations,args.cities,args.city_seed,Path(args.outdir))
+
+
+if __name__=='__main__':
+    main()

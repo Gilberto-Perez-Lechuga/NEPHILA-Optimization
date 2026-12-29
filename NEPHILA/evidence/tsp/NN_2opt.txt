@@ -1,0 +1,66 @@
+========================================================================
+NEPHILA — REVIEWER REQUEST 48
+NEAREST NEIGHBOR + 2-OPT
+========================================================================
+
+INSTANCE: eil51
+Run 01 | NN=   508 | NN-2opt=   434 | Gap=   1.88% | Checks=  13413 | Time=0.0670s
+Run 02 | NN=   551 | NN-2opt=   452 | Gap=   6.10% | Checks=  15379 | Time=0.0576s
+Run 03 | NN=   549 | NN-2opt=   452 | Gap=   6.10% | Checks=  17187 | Time=0.0723s
+Run 04 | NN=   512 | NN-2opt=   439 | Gap=   3.05% | Checks=  12798 | Time=0.0446s
+Run 05 | NN=   507 | NN-2opt=   434 | Gap=   1.88% | Checks=   7285 | Time=0.0259s
+Run 06 | NN=   507 | NN-2opt=   447 | Gap=   4.93% | Checks=  11658 | Time=0.0464s
+Run 07 | NN=   552 | NN-2opt=   449 | Gap=   5.40% | Checks=   9575 | Time=0.0725s
+Run 08 | NN=   512 | NN-2opt=   439 | Gap=   3.05% | Checks=   9957 | Time=0.0342s
+Run 09 | NN=   557 | NN-2opt=   443 | Gap=   3.99% | Checks=  10992 | Time=0.0634s
+Run 10 | NN=   544 | NN-2opt=   464 | Gap=   8.92% | Checks=  10081 | Time=0.0391s
+
+INSTANCE: berlin52
+Run 01 | NN=  8920 | NN-2opt=  7941 | Gap=   5.29% | Checks=  14907 | Time=0.0950s
+Run 02 | NN=  9323 | NN-2opt=  8027 | Gap=   6.43% | Checks=  10337 | Time=0.0250s
+Run 03 | NN=  9290 | NN-2opt=  8027 | Gap=   6.43% | Checks=   9850 | Time=0.0221s
+Run 04 | NN=  9214 | NN-2opt=  8047 | Gap=   6.70% | Checks=  15561 | Time=0.0344s
+Run 05 | NN=  8181 | NN-2opt=  7669 | Gap=   1.68% | Checks=  10045 | Time=0.0298s
+Run 06 | NN=  8864 | NN-2opt=  8228 | Gap=   9.10% | Checks=   4916 | Time=0.0101s
+Run 07 | NN= 10200 | NN-2opt=  8084 | Gap=   7.19% | Checks=  23089 | Time=0.0410s
+Run 08 | NN=  9334 | NN-2opt=  8157 | Gap=   8.15% | Checks=  13171 | Time=0.0250s
+Run 09 | NN=  9498 | NN-2opt=  7734 | Gap=   2.55% | Checks=  18572 | Time=0.0331s
+Run 10 | NN=  9156 | NN-2opt=  8214 | Gap=   8.91% | Checks=  10691 | Time=0.0413s
+
+INSTANCE: kroA100
+Run 01 | NN= 27807 | NN-2opt= 22437 | Gap=   5.43% | Checks= 119103 | Time=0.4136s
+Run 02 | NN= 27682 | NN-2opt= 22948 | Gap=   7.83% | Checks=  96273 | Time=0.2316s
+Run 03 | NN= 26839 | NN-2opt= 22998 | Gap=   8.06% | Checks= 113909 | Time=0.3507s
+Run 04 | NN= 28504 | NN-2opt= 22137 | Gap=   4.02% | Checks= 126350 | Time=0.3934s
+Run 05 | NN= 27489 | NN-2opt= 22516 | Gap=   5.80% | Checks= 110101 | Time=0.3821s
+Run 06 | NN= 26728 | NN-2opt= 21953 | Gap=   3.15% | Checks=  97834 | Time=0.3585s
+Run 07 | NN= 27904 | NN-2opt= 23246 | Gap=   9.23% | Checks= 101055 | Time=0.3112s
+Run 08 | NN= 28240 | NN-2opt= 22045 | Gap=   3.59% | Checks= 132056 | Time=0.3295s
+Run 09 | NN= 27061 | NN-2opt= 22028 | Gap=   3.51% | Checks=  93948 | Time=0.2117s
+Run 10 | NN= 26326 | NN-2opt= 22088 | Gap=   3.79% | Checks= 100962 | Time=0.2683s
+
+INSTANCE: ch150
+Run 01 | NN=  7711 | NN-2opt=  6845 | Gap=   4.86% | Checks= 132056 | Time=0.4281s
+Run 02 | NN=  7627 | NN-2opt=  7091 | Gap=   8.62% | Checks= 132056 | Time=0.3595s
+Run 03 | NN=  7557 | NN-2opt=  7267 | Gap=  11.32% | Checks= 132056 | Time=0.3376s
+Run 04 | NN=  7652 | NN-2opt=  7078 | Gap=   8.43% | Checks= 132056 | Time=0.4198s
+Run 05 | NN=  7641 | NN-2opt=  6996 | Gap=   7.17% | Checks= 132056 | Time=0.3680s
+Run 06 | NN=  7882 | NN-2opt=  7128 | Gap=   9.19% | Checks= 132056 | Time=0.2781s
+Run 07 | NN=  7592 | NN-2opt=  7070 | Gap=   8.30% | Checks= 119730 | Time=0.4070s
+Run 08 | NN=  7639 | NN-2opt=  7076 | Gap=   8.39% | Checks= 132056 | Time=0.5549s
+Run 09 | NN=  7553 | NN-2opt=  7267 | Gap=  11.32% | Checks= 132056 | Time=0.7437s
+Run 10 | NN=  8112 | NN-2opt=  7196 | Gap=  10.23% | Checks= 132056 | Time=0.6425s
+
+========================================================================
+FINAL SUMMARY
+========================================================================
+instance  runs  optimum  mean_initial  mean_final  std_final  median_final  best  worst  mean_gap  mean_improvement  mean_nn_checks  mean_2opt_checks  mean_runtime  budget_limit_runs
+   eil51    10      426         529.9       445.3     9.4051         445.0   434    464    4.5305           15.8783          1275.0           11832.5        0.0523                  0
+berlin52    10     7542        9198.0      8012.8   187.1754        8037.0  7669   8228    6.2424           12.6786          1326.0           13113.9        0.0357                  0
+ kroA100    10    21282       27458.0     22439.6   471.8166       22287.0 21953  23246    5.4393           18.2344          4950.0          109159.1        0.3250                  1
+   ch150    10     6528        7696.6      7101.4   126.3331        7084.5  6845   7267    8.7837            7.6929         11175.0          130823.4        0.4539                  9
+
+Total runs: 40
+Results saved to: /content/drive/MyDrive/Nephila-TSP-Resultados/TSPLIB/Step91_2_NN_2opt
+
+STEP 91.2 COMPLETED

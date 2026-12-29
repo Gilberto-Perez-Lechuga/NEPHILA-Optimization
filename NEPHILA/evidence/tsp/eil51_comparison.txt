@@ -1,0 +1,53 @@
+=================================================================
+NEPHILA-TSP 2.0 vs GA-2opt
+TSPLIB instance: eil51
+Independent runs: 30
+=================================================================
+Run 01/30 | NEPHILA = 486 | GA-2opt = 499
+Run 02/30 | NEPHILA = 465 | GA-2opt = 475
+Run 03/30 | NEPHILA = 473 | GA-2opt = 462
+Run 04/30 | NEPHILA = 478 | GA-2opt = 485
+Run 05/30 | NEPHILA = 468 | GA-2opt = 507
+Run 06/30 | NEPHILA = 458 | GA-2opt = 489
+Run 07/30 | NEPHILA = 467 | GA-2opt = 510
+Run 08/30 | NEPHILA = 483 | GA-2opt = 485
+Run 09/30 | NEPHILA = 479 | GA-2opt = 500
+Run 10/30 | NEPHILA = 482 | GA-2opt = 479
+Run 11/30 | NEPHILA = 471 | GA-2opt = 467
+Run 12/30 | NEPHILA = 467 | GA-2opt = 492
+Run 13/30 | NEPHILA = 475 | GA-2opt = 476
+Run 14/30 | NEPHILA = 466 | GA-2opt = 477
+Run 15/30 | NEPHILA = 473 | GA-2opt = 486
+Run 16/30 | NEPHILA = 469 | GA-2opt = 480
+Run 17/30 | NEPHILA = 458 | GA-2opt = 491
+Run 18/30 | NEPHILA = 483 | GA-2opt = 457
+Run 19/30 | NEPHILA = 462 | GA-2opt = 502
+Run 20/30 | NEPHILA = 476 | GA-2opt = 513
+Run 21/30 | NEPHILA = 488 | GA-2opt = 486
+Run 22/30 | NEPHILA = 482 | GA-2opt = 482
+Run 23/30 | NEPHILA = 464 | GA-2opt = 508
+Run 24/30 | NEPHILA = 474 | GA-2opt = 464
+Run 25/30 | NEPHILA = 478 | GA-2opt = 458
+Run 26/30 | NEPHILA = 485 | GA-2opt = 477
+Run 27/30 | NEPHILA = 468 | GA-2opt = 485
+Run 28/30 | NEPHILA = 475 | GA-2opt = 492
+Run 29/30 | NEPHILA = 488 | GA-2opt = 458
+Run 30/30 | NEPHILA = 473 | GA-2opt = 487
+
+=================================================================
+FINAL SUMMARY - TSPLIB eil51
+=================================================================
+             mean_distance  std_distance  best_distance  worst_distance  mean_gap_percent  mean_runtime  mean_evaluations  mean_two_opt_checks
+algorithm                                                                                                                                     
+GA-2opt              484.3     15.743964          457.0           513.0         13.685446      6.385293           15030.0        132056.000000
+NEPHILA-TSP          473.8      8.543600          458.0           488.0         11.220657      9.695859           14985.0        130759.866667
+
+STATISTICAL COMPARISON
+-----------------------------------------------------------------
+Mann-Whitney U: 252.5
+p-value: 0.003561936747908594
+
+RESULTS SAVED TO:
+/content/drive/MyDrive/Nephila-TSP-Resultados/TSPLIB/Comparacion-eil51
+
+Experiment completed successfully.

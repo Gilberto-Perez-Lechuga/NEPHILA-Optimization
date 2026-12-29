@@ -1,0 +1,118 @@
+
+=======================================================
+INSTANCE: kroA100 | BUDGET: 15030
+=======================================================
+Budget 15030 | Run 01/30 | Distance=42377 | Gap=99.12% | Evals=14946
+Budget 15030 | Run 02/30 | Distance=45480 | Gap=113.70% | Evals=15006
+Budget 15030 | Run 03/30 | Distance=41736 | Gap=96.11% | Evals=14979
+Budget 15030 | Run 04/30 | Distance=44773 | Gap=110.38% | Evals=14985
+Budget 15030 | Run 05/30 | Distance=46666 | Gap=119.27% | Evals=14949
+Budget 15030 | Run 06/30 | Distance=42304 | Gap=98.78% | Evals=15012
+Budget 15030 | Run 07/30 | Distance=44310 | Gap=108.20% | Evals=14982
+Budget 15030 | Run 08/30 | Distance=44345 | Gap=108.37% | Evals=14943
+Budget 15030 | Run 09/30 | Distance=43012 | Gap=102.11% | Evals=14952
+Budget 15030 | Run 10/30 | Distance=43958 | Gap=106.55% | Evals=14949
+Budget 15030 | Run 11/30 | Distance=42628 | Gap=100.30% | Evals=14961
+Budget 15030 | Run 12/30 | Distance=45771 | Gap=115.07% | Evals=15012
+Budget 15030 | Run 13/30 | Distance=43462 | Gap=104.22% | Evals=15006
+Budget 15030 | Run 14/30 | Distance=46011 | Gap=116.20% | Evals=14967
+Budget 15030 | Run 15/30 | Distance=46445 | Gap=118.24% | Evals=14955
+Budget 15030 | Run 16/30 | Distance=43851 | Gap=106.05% | Evals=14961
+Budget 15030 | Run 17/30 | Distance=44610 | Gap=109.61% | Evals=14958
+Budget 15030 | Run 18/30 | Distance=45551 | Gap=114.04% | Evals=14970
+Budget 15030 | Run 19/30 | Distance=46347 | Gap=117.78% | Evals=14961
+Budget 15030 | Run 20/30 | Distance=41057 | Gap=92.92% | Evals=14958
+Budget 15030 | Run 21/30 | Distance=43760 | Gap=105.62% | Evals=14946
+Budget 15030 | Run 22/30 | Distance=43199 | Gap=102.98% | Evals=15012
+Budget 15030 | Run 23/30 | Distance=44170 | Gap=107.55% | Evals=15006
+Budget 15030 | Run 24/30 | Distance=46102 | Gap=116.62% | Evals=14967
+Budget 15030 | Run 25/30 | Distance=43181 | Gap=102.90% | Evals=15000
+Budget 15030 | Run 26/30 | Distance=40585 | Gap=90.70% | Evals=14967
+Budget 15030 | Run 27/30 | Distance=41342 | Gap=94.26% | Evals=15000
+Budget 15030 | Run 28/30 | Distance=45355 | Gap=113.11% | Evals=14967
+Budget 15030 | Run 29/30 | Distance=40873 | Gap=92.05% | Evals=14997
+Budget 15030 | Run 30/30 | Distance=44406 | Gap=108.66% | Evals=14988
+
+=======================================================
+INSTANCE: kroA100 | BUDGET: 30000
+=======================================================
+Budget 30000 | Run 01/30 | Distance=32396 | Gap=52.22% | Evals=29964
+Budget 30000 | Run 02/30 | Distance=36566 | Gap=71.82% | Evals=29928
+Budget 30000 | Run 03/30 | Distance=36995 | Gap=73.83% | Evals=29931
+Budget 30000 | Run 04/30 | Distance=35836 | Gap=68.39% | Evals=29958
+Budget 30000 | Run 05/30 | Distance=38867 | Gap=82.63% | Evals=29985
+Budget 30000 | Run 06/30 | Distance=35783 | Gap=68.14% | Evals=29958
+Budget 30000 | Run 07/30 | Distance=34168 | Gap=60.55% | Evals=29922
+Budget 30000 | Run 08/30 | Distance=35463 | Gap=66.63% | Evals=29940
+Budget 30000 | Run 09/30 | Distance=35153 | Gap=65.18% | Evals=29985
+Budget 30000 | Run 10/30 | Distance=36111 | Gap=69.68% | Evals=29949
+Budget 30000 | Run 11/30 | Distance=33612 | Gap=57.94% | Evals=29931
+Budget 30000 | Run 12/30 | Distance=36448 | Gap=71.26% | Evals=29994
+Budget 30000 | Run 13/30 | Distance=36426 | Gap=71.16% | Evals=29931
+Budget 30000 | Run 14/30 | Distance=34672 | Gap=62.92% | Evals=29997
+Budget 30000 | Run 15/30 | Distance=36973 | Gap=73.73% | Evals=29931
+Budget 30000 | Run 16/30 | Distance=35935 | Gap=68.85% | Evals=29976
+Budget 30000 | Run 17/30 | Distance=36642 | Gap=72.17% | Evals=29949
+Budget 30000 | Run 18/30 | Distance=37654 | Gap=76.93% | Evals=29976
+Budget 30000 | Run 19/30 | Distance=37156 | Gap=74.59% | Evals=29934
+Budget 30000 | Run 20/30 | Distance=34136 | Gap=60.40% | Evals=29937
+Budget 30000 | Run 21/30 | Distance=36688 | Gap=72.39% | Evals=29925
+Budget 30000 | Run 22/30 | Distance=35370 | Gap=66.20% | Evals=29946
+Budget 30000 | Run 23/30 | Distance=33900 | Gap=59.29% | Evals=29967
+Budget 30000 | Run 24/30 | Distance=36184 | Gap=70.02% | Evals=29949
+Budget 30000 | Run 25/30 | Distance=37285 | Gap=75.20% | Evals=29946
+Budget 30000 | Run 26/30 | Distance=34926 | Gap=64.11% | Evals=29994
+Budget 30000 | Run 27/30 | Distance=35499 | Gap=66.80% | Evals=29934
+Budget 30000 | Run 28/30 | Distance=35072 | Gap=64.80% | Evals=29988
+Budget 30000 | Run 29/30 | Distance=35973 | Gap=69.03% | Evals=29961
+Budget 30000 | Run 30/30 | Distance=36150 | Gap=69.86% | Evals=29943
+
+=======================================================
+INSTANCE: kroA100 | BUDGET: 60000
+=======================================================
+Budget 60000 | Run 01/30 | Distance=30511 | Gap=43.37% | Evals=59916
+Budget 60000 | Run 02/30 | Distance=31690 | Gap=48.91% | Evals=59997
+Budget 60000 | Run 03/30 | Distance=32107 | Gap=50.86% | Evals=59934
+Budget 60000 | Run 04/30 | Distance=30079 | Gap=41.34% | Evals=59928
+Budget 60000 | Run 05/30 | Distance=32217 | Gap=51.38% | Evals=59976
+Budget 60000 | Run 06/30 | Distance=30384 | Gap=42.77% | Evals=59967
+Budget 60000 | Run 07/30 | Distance=30356 | Gap=42.64% | Evals=59994
+Budget 60000 | Run 08/30 | Distance=30219 | Gap=41.99% | Evals=59952
+Budget 60000 | Run 09/30 | Distance=30632 | Gap=43.93% | Evals=59922
+Budget 60000 | Run 10/30 | Distance=31184 | Gap=46.53% | Evals=59937
+Budget 60000 | Run 11/30 | Distance=28786 | Gap=35.26% | Evals=59994
+Budget 60000 | Run 12/30 | Distance=30915 | Gap=45.26% | Evals=59964
+Budget 60000 | Run 13/30 | Distance=30138 | Gap=41.61% | Evals=59940
+Budget 60000 | Run 14/30 | Distance=30697 | Gap=44.24% | Evals=59955
+Budget 60000 | Run 15/30 | Distance=30536 | Gap=43.48% | Evals=59949
+Budget 60000 | Run 16/30 | Distance=31384 | Gap=47.47% | Evals=59979
+Budget 60000 | Run 17/30 | Distance=32565 | Gap=53.02% | Evals=59997
+Budget 60000 | Run 18/30 | Distance=31921 | Gap=49.99% | Evals=59997
+Budget 60000 | Run 19/30 | Distance=30702 | Gap=44.26% | Evals=59913
+Budget 60000 | Run 20/30 | Distance=30196 | Gap=41.89% | Evals=59976
+Budget 60000 | Run 21/30 | Distance=31696 | Gap=48.93% | Evals=59976
+Budget 60000 | Run 22/30 | Distance=28547 | Gap=34.14% | Evals=59952
+Budget 60000 | Run 23/30 | Distance=31344 | Gap=47.28% | Evals=59922
+Budget 60000 | Run 24/30 | Distance=30401 | Gap=42.85% | Evals=59958
+Budget 60000 | Run 25/30 | Distance=32106 | Gap=50.86% | Evals=59934
+Budget 60000 | Run 26/30 | Distance=29991 | Gap=40.92% | Evals=59970
+Budget 60000 | Run 27/30 | Distance=31609 | Gap=48.52% | Evals=59940
+Budget 60000 | Run 28/30 | Distance=31193 | Gap=46.57% | Evals=59925
+Budget 60000 | Run 29/30 | Distance=30825 | Gap=44.84% | Evals=59928
+Budget 60000 | Run 30/30 | Distance=31440 | Gap=47.73% | Evals=59991
+
+=================================================================
+FINAL BUDGET SENSITIVITY SUMMARY - kroA100
+=================================================================
+        mean_distance  std_distance  best_distance  worst_distance    mean_gap  mean_runtime  mean_generations  mean_evaluations  mean_two_opt_checks
+budget                                                                                                                                               
+15030    43922.233333   1763.291880        40585.0         46666.0  106.382076     10.639623        210.466667           14975.4        112172.233333
+30000    35801.300000   1336.425138        32396.0         38867.0   68.223381     18.263917        392.666667           29954.3        174306.366667
+60000    30879.033333    935.804853        28547.0         32565.0   45.094603     31.758289        737.100000           59956.1        235385.733333
+
+Spearman correlation:
+rho = -0.9423434299241716
+p-value = 1.310211845098195e-43
+
+Results saved to: /content/drive/MyDrive/Nephila-TSP-Resultados/TSPLIB/Sensibilidad-kroA100
+EXPERIMENT COMPLETED

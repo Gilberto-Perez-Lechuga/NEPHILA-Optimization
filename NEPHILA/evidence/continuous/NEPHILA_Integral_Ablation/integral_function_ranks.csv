@@ -1,0 +1,7 @@
+function,NEPHILA-RBF,NEPHILA-noB,NEPHILA-noL,NEPHILA-Pruning,NEPHILA-noRL,NEPHILA-Uniform,NEPHILA-Lite
+Ackley,3.0,1.0,7.0,4.0,6.0,5.0,2.0
+Griewank,2.0,1.0,7.0,4.0,6.0,3.0,5.0
+Rastrigin,1.0,4.0,7.0,6.0,5.0,2.0,3.0
+Rosenbrock,2.0,5.0,7.0,6.0,4.0,3.0,1.0
+Schwefel,4.0,5.0,7.0,1.0,6.0,2.0,3.0
+Sphere,2.0,1.0,7.0,4.0,6.0,5.0,3.0

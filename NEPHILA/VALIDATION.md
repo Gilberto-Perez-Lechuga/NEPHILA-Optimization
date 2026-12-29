@@ -1,0 +1,11 @@
+# Prepublication checks
+
+- Master backup SHA-256 matched the supplied certification manifest. Outer ZIP (801 members) and nested historical ZIP (961 members) passed CRC verification.
+- Continuous recovery source, calibrated optimizer and frozen configuration are byte-identical in both historical archive locations.
+- Uploaded TSP notebook matches its previous saved copy byte-for-byte; the original 47 extracted function/class definitions match the earlier source notebook. The TSP experiment notebook variants have identical cell source sequences. Recorded TSP summaries agree with manuscript values for the inspected experiments.
+- Portable Python files compiled successfully. The continuous and TSP core modules and five TSP experiment entry points imported without executing optimization algorithms. The continuous and TSP CLI help commands worked. Import testing used Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0 in the available environment, not the pinned historical environment.
+- The TSP source had a historical global `RESULTS_DIR` in a synthetic-runner default; the importable module now defines this as `Path("outputs/synthetic_tsp")`. No algorithm body was changed.
+- Static global-name inspection found two historical diagnostic/auxiliary paths that depend on session state: the `NOA-adaptive` branch of `run_algorithm_corrected` requires `replace` and `noa_optimize_adaptive`; `audited_route_distance` requires the audit counters `actual_evaluations` and `original_route_distance`. They are retained for provenance, not used by the provided standalone RBF/Lite/Original or TSPLIB entry points. These paths are not advertised as standalone runnable.
+- No obvious literal credential patterns were detected in a static scan. This is not a complete security or licensing review.
+- The TSPLIB dependency `tsplib95` was unavailable in the validation environment. TSPLIB data loading and numerical runs were not executed. Advanced comparator modules were syntax-checked, not imported or run.
+- No historical numerical experiments were rerun. End-to-end numerical validation and public availability remain pending. Do not describe the candidate as a certified fully reproducible release.

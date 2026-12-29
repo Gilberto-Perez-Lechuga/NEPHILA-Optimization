@@ -1,0 +1,193 @@
+def noa_optimize_calibrated(
+    f: Objective,
+    lower: float,
+    upper: float,
+    config: NOAConfig,
+    seed: int = 0,
+    ablation: Ablation = Ablation(),
+    brownian_power: float = 2.0,
+    stagnation_window: int = 20,
+    stagnation_threshold: float = 0.01,
+    reactivation: float = 1.0,
+    policy_temperature: float = 1.0,
+    policy_baseline_decay: float = 0.90,
+    policy_logit_clip: float = 8.0,
+) -> RunResult:
+    rng = np.random.default_rng(seed)
+    d, n, T = config.d, config.n, config.iterations
+    domain_span = upper - lower
+
+    start = time.perf_counter()
+    X = rng.uniform(lower, upper, size=(n, d))
+    fitness = np.array([f(x) for x in X], dtype=float)
+    evaluations = n
+
+    best_idx = int(np.argmin(fitness))
+    best_x = X[best_idx].copy()
+    best_f = float(fitness[best_idx])
+    history = np.empty(T + 1, dtype=float)
+    history[0] = best_f
+
+    # Explicit ML prey-field model.
+    prey_model = RBFPreyField(
+        lower, upper,
+        bandwidth_fraction=config.ml_bandwidth_fraction,
+        archive_size=config.archive_size,
+    )
+
+    archive_X: List[Array] = [X.copy()]
+    archive_f: List[Array] = [fitness.copy()]
+
+    # Explicit RL policy.
+    policy = SoftmaxPolicyCalibrated(
+        rng=rng,
+        lr=config.policy_lr,
+        temperature=policy_temperature,
+        baseline_decay=policy_baseline_decay,
+        logit_clip=policy_logit_clip
+    )
+    prev_reward = 0.0
+
+    for t in range(T):
+        # Learn/update prey field from accumulated samples once per iteration.
+        if ablation.ml:
+            AX = np.vstack(archive_X)
+            Af = np.concatenate(archive_f)
+            prey_model.fit(AX, Af)
+
+        # Causal adaptation: reward at t-1 sets Brownian intensity for iteration t.
+
+        # Causal stagnation indicator
+        stagnation = 0.0
+
+        if t >= stagnation_window:
+
+            previous_best = history[t - stagnation_window]
+            current_best = history[t]
+
+            relative_progress = max(
+                previous_best - current_best, 0.0
+            ) / max(
+                abs(previous_best),
+                abs(current_best),
+                1e-12
+            )
+
+            stagnation = float(np.clip(
+                1.0 - relative_progress / stagnation_threshold,
+                0.0, 1.0
+            ))
+
+        stagnation *= reactivation
+
+        temporal_decay = (
+            1.0 - t / max(T, 1)
+        ) ** brownian_power
+
+        brownian_factor = (
+            (1.0 - stagnation) * temporal_decay
+            + stagnation
+        )
+
+        sigma_b_t = np.clip(
+            config.sigma_b0 * brownian_factor * (1.0 + config.gamma_r * prev_reward),
+            config.sigma_b_min,
+            config.sigma_b_max,
+        )
+        sigma_l_t = config.sigma_l0 * np.exp(-config.kappa * t)
+
+        # Adaptive pruning threshold based on current fitness-derived utility.
+        scale = safe_scale(fitness)
+        quality = quality_from_fitness(fitness, float(np.min(fitness)), scale)
+        q = config.prune_quantile_start + (
+            config.prune_quantile_end - config.prune_quantile_start
+        ) * (t / max(T - 1, 1))
+        threshold = float(np.quantile(quality, q))
+        active = quality >= threshold if ablation.pruning else np.ones(n, dtype=bool)
+
+        # Always retain elite configurations, even if pruning is aggressive.
+        elite_count = max(1, int(math.ceil(config.elite_fraction * n)))
+        elite_idx = np.argsort(fitness)[:elite_count]
+        active[elite_idx] = True
+
+        new_points: List[Array] = []
+        new_vals: List[float] = []
+        rewards: List[float] = []
+
+        # Freeze current best during generation for cleaner generational semantics.
+        iter_best_x = best_x.copy()
+        iter_best_f = best_f
+
+        for i in range(n):
+            if not active[i]:
+                # Pruned candidate: reinitialize near an elite member with a small perturbation.
+                anchor = X[int(rng.choice(elite_idx))]
+                candidate = anchor + 0.02 * domain_span * rng.normal(size=d)
+                candidate = clip_domain(candidate, lower, upper)
+            else:
+                if ablation.rl:
+                    action, probs = policy.sample()
+                    mult_b, mult_l, mult_m = policy.ACTION_MULTIPLIERS[action]
+                else:
+                    action, probs = 1, np.array([0.0, 1.0, 0.0, 0.0])
+                    mult_b = mult_l = mult_m = 1.0
+
+                brownian = rng.normal(0.0, 1.0, size=d) if ablation.brownian else np.zeros(d)
+                levy = levy_flight(config.beta, d, rng) if ablation.levy else np.zeros(d)
+                ml_grad = prey_model.gradient(X[i]) if ablation.ml else np.zeros(d)
+
+                # Scale stochastic displacements relative to domain size; this makes the
+                # nominal sigma values portable across benchmark ranges.
+                local_step = mult_b * sigma_b_t * 0.02 * domain_span * brownian
+                global_step = mult_l * sigma_l_t * 0.01 * domain_span * levy
+                ml_step = mult_m * config.lambda_m * 0.02 * domain_span * ml_grad
+
+                # Mild elitist interception guidance. This is not a replacement for ML/RL;
+                # it stabilizes continuous minimization and is disabled only by neither ablation.
+                attraction = 0.10 * rng.random() * (iter_best_x - X[i])
+                candidate = X[i] + local_step + global_step + ml_step + attraction
+                candidate = clip_domain(candidate, lower, upper)
+
+            candidate_f = float(f(candidate))
+            evaluations += 1
+            old_f = float(fitness[i])
+            old_x = X[i].copy()
+
+            # Greedy candidate acceptance; best-so-far elitism remains explicit.
+            if candidate_f < old_f:
+                X[i] = candidate
+                fitness[i] = candidate_f
+
+            if candidate_f < best_f:
+                best_f = candidate_f
+                best_x = candidate.copy()
+
+            # Reward: normalized objective improvement - normalized step cost.
+            improvement = max(old_f - candidate_f, 0.0) / max(abs(old_f), scale, 1e-12)
+            step_cost = float(np.linalg.norm(candidate - old_x) / (math.sqrt(d) * domain_span + 1e-12))
+            reward = (
+                config.reward_improvement_weight * improvement
+                - config.reward_step_cost_weight * step_cost
+            )
+            reward = float(np.clip(reward, -1.0, 1.0))
+            rewards.append(reward)
+
+            if active[i] and ablation.rl:
+                policy.update(action, probs, reward)
+
+            new_points.append(candidate.copy())
+            new_vals.append(candidate_f)
+
+        archive_X.append(np.asarray(new_points))
+        archive_f.append(np.asarray(new_vals))
+        # Bound archive memory by keeping recent batches. The ML model also selects best samples.
+        max_batches = max(2, math.ceil(config.archive_size / n) + 2)
+        if len(archive_X) > max_batches:
+            archive_X = archive_X[-max_batches:]
+            archive_f = archive_f[-max_batches:]
+
+        prev_reward = float(np.mean(rewards)) if rewards else 0.0
+        history[t + 1] = best_f
+
+    runtime = time.perf_counter() - start
+    return RunResult(best_f, best_x, history, runtime, evaluations)

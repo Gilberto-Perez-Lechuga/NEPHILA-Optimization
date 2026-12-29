@@ -1,0 +1,8 @@
+# NetworkX 2.8.8 was printed by the historical TSPLIB notebook.
+# tsplib95 release is a compatibility choice; version not recorded in that output.
+numpy
+pandas
+scipy
+matplotlib
+networkx==2.8.8
+tsplib95==0.7.1
